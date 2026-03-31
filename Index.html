@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Welcome</title>
+</head>
+<body style="text-align:center; margin-top:100px; font-family:sans-serif;">
+
+<h2>Welcome to Our Showroom 🚗</h2>
+
+<button onclick="googleLogin()">Continue with Google</button>
+<br><br>
+
+<button onclick="goWhatsApp()">Continue on WhatsApp</button>
+
+<script>
+
+let session_id = Math.random().toString(36).substring(2,10);
+
+// 🔁 REPLACE THIS WITH YOUR APPS SCRIPT URL
+const API_URL = "https://script.google.com/macros/s/AKfycbzLoSdc1WHTNlTDL-Qz6QUt8Gaw8_DI2y663lJjftXUgQK7zwjIOmKVhraGe3m866F0cw/exec";
+
+function googleLogin() {
+  window.location.href =
+    "https://accounts.google.com/o/oauth2/v2/auth?" +
+    "client_id=YOUR_CLIENT_ID" +
+    "&redirect_uri=YOUR_REDIRECT_URL" +
+    "&response_type=token" +
+    "&scope=profile email" +
+    "&state=" + session_id;
+}
+
+function goWhatsApp() {
+  let msg = encodeURIComponent("Hi, my session is " + session_id);
+  window.open("https://wa.me/91YOURNUMBER?text=" + msg);
+}
+
+// After Google redirect (if token exists)
+if (window.location.hash.includes("access_token")) {
+
+  const token = window.location.hash.split("access_token=")[1].split("&")[0];
+
+  fetch("https://www.googleapis.com/oauth2/v1/userinfo?alt=json", {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        session_id: session_id,
+        name: data.name
+      })
+    });
+
+    alert("Name captured: " + data.name);
+  });
+}
+
+</script>
+
+</body>
+</html>
